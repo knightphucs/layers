@@ -222,7 +222,7 @@ async def deactivate_account(
     """Deactivate current user's account."""
     return await AuthService.deactivate_account(db, user)
 
-@router.delete("/me/delete", response_model=MessageResponse)
+@router.post("/me/delete", response_model=MessageResponse)
 async def delete_account_permantly(
     data: AccountDeleteConfirm,
     user: User = Depends(get_current_user),
@@ -230,7 +230,7 @@ async def delete_account_permantly(
 ):
     """PERMANENTLY delete account. Anonymizes PII, removes artifacts.
     Requires password confirmation. Cannot be undone."""
-    return await AuthService.delete_account_permanently(db, user, data)
+    return await AuthService.delete_account_permanently(db, user, data.password)
 
 @router.post("/logout", response_model=MessageResponse)
 async def logout(

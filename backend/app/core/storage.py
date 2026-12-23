@@ -98,6 +98,20 @@ async def upload_avatar(data: bytes, content_type: str) -> str:
     return object_name
 
 
+def _remove_object(object_name: str) -> None:
+    """Synchronous MinIO delete — run in executor."""
+    _get_client().remove_object(settings.minio_bucket_name, object_name)
+
+
+async def delete_object(object_name: str, timeout: float = 10.0) -> None:
+    """Delete one object. Raises on failure; bounded so an outage cannot hang."""
+    loop = asyncio.get_running_loop()
+    await asyncio.wait_for(
+        loop.run_in_executor(None, partial(_remove_object, object_name)),
+        timeout,
+    )
+
+
 async def get_object(object_name: str) -> tuple[bytes, str]:
     """Retrieve an object from MinIO. Returns (data, content_type)."""
     loop = asyncio.get_running_loop()
