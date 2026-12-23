@@ -2,6 +2,7 @@
 // LAYERS Profile Screen (Unified Version)
 // ===========================================
 
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
@@ -36,11 +37,10 @@ import { ProfileStatsSkeleton } from "../../components/common";
 // MENU ITEMS
 // ============================================================
 
+/** Labels are profile.menu_<key> / menu_<key>_desc. */
 interface MenuItem {
   key: string;
   icon: string;
-  title: string;
-  description: string;
   action: "navigate" | "toggle" | "danger";
 }
 
@@ -48,71 +48,51 @@ const MENU_ITEMS: MenuItem[] = [
   {
     key: "edit",
     icon: "✏️",
-    title: "Edit Profile",
-    description: "Change username, bio, and avatar",
     action: "navigate",
   },
   {
     key: "connections",
     icon: "🤝",
-    title: "Connections",
-    description: "Your people in the city",
     action: "navigate",
   },
   {
     key: "messages",
     icon: "💬",
-    title: "Messages",
-    description: "Real-time chats with connected people",
     action: "navigate",
   },
   {
     key: "paper_plane",
     icon: "✈️",
-    title: "Paper Planes",
-    description: "Throw a note to a random stranger",
     action: "navigate",
   },
   {
     key: "time_capsule",
     icon: "⏰",
-    title: "Time Capsules",
-    description: "Send a message to future you",
     action: "navigate",
   },
   {
     key: "notifications",
     icon: "🔔",
-    title: "Notifications",
-    description: "Push notification preferences",
     action: "navigate",
   },
   {
     key: "inventory",
     icon: "📦",
-    title: "Inventory",
-    description: "Saved artifacts and vouchers",
     action: "navigate",
   },
   {
     key: "achievements",
     icon: "🏆",
-    title: "Achievements",
-    description: "Badges and milestones",
     action: "navigate",
   },
   {
     key: "privacy",
     icon: "🔒",
-    title: "Privacy & Safety",
-    description: "Block list, data export",
     action: "navigate",
   },
   {
     key: "logout",
     icon: "🚪",
-    title: "Log Out",
-    description: "Sign out of LAYERS",
     action: "danger",
   },
 ];
@@ -123,6 +103,7 @@ const MENU_ITEMS: MenuItem[] = [
 
 export default function ProfileScreen() {
   const { layer, user, logout, updateUser } = useAuthStore();
+  const { t } = useTranslation();
   const colors = Colors[layer.toLowerCase() as "light" | "shadow"];
 
   const [statsData, setStatsData] = useState<ProfileStats | null>(null);
@@ -198,7 +179,11 @@ export default function ProfileScreen() {
           setShowNotificationPrefs(true);
           break;
         case "inventory":
-          Alert.alert("📦 Inventory", "Coming in Week 7!", [{ text: "OK" }]);
+          Alert.alert(
+            `📦 ${t("profile.menu_inventory")}`,
+            t("profile.inventory_soon"),
+            [{ text: "OK" }],
+          );
           break;
         case "achievements":
           setShowAchievements(true);
@@ -207,10 +192,10 @@ export default function ProfileScreen() {
           setShowPrivacySafety(true);
           break;
         case "logout":
-          Alert.alert("Log Out", "Are you sure you want to log out?", [
-            { text: "Cancel", style: "cancel" },
+          Alert.alert(t("profile.menu_logout"), t("profile.logout_confirm"), [
+            { text: t("common.cancel"), style: "cancel" },
             {
-              text: "Log Out",
+              text: t("profile.menu_logout"),
               style: "destructive",
               onPress: async () => {
                 try {
@@ -224,7 +209,7 @@ export default function ProfileScreen() {
           break;
       }
     },
-    [logout],
+    [logout, t],
   );
 
   const handleAvatarPress = useCallback(() => {
@@ -349,7 +334,7 @@ export default function ProfileScreen() {
 
         <View style={styles.menuContainer}>
           {MENU_ITEMS.map((item) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={item.key}
               onPress={() => handleMenuPress(item)}
               style={[
@@ -372,7 +357,7 @@ export default function ProfileScreen() {
                     },
                   ]}
                 >
-                  {item.title}
+                  {t(`profile.menu_${item.key}`)}
                 </Text>
                 <Text
                   style={[
@@ -380,7 +365,7 @@ export default function ProfileScreen() {
                     { color: colors.textSecondary },
                   ]}
                 >
-                  {item.description}
+                  {t(`profile.menu_${item.key}_desc`)}
                 </Text>
               </View>
               {item.action !== "danger" && (

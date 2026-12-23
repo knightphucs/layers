@@ -7,6 +7,7 @@
  * PATTERN: React.memo
  */
 
+import { useTranslation } from "react-i18next";
 import React, { useMemo, useState, useEffect } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Colors } from "../../constants/colors";
@@ -23,6 +24,7 @@ interface ProfileHeaderProps {
 
 const ProfileHeader = React.memo(
   ({ user, onAvatarPress, onEditPress }: ProfileHeaderProps) => {
+  const { t } = useTranslation();
     const layer = useAuthStore((s) => s.layer);
     const colors = Colors[layer.toLowerCase() as "light" | "shadow"];
 
@@ -36,7 +38,7 @@ const ProfileHeader = React.memo(
     return (
       <View style={styles.container}>
         {/* Avatar */}
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("a11y.change_avatar")}
           onPress={onAvatarPress}
           activeOpacity={0.8}
           style={styles.avatarWrapper}
@@ -96,7 +98,7 @@ const ProfileHeader = React.memo(
             {user.bio}
           </Text>
         ) : (
-          <TouchableOpacity onPress={onEditPress}>
+          <TouchableOpacity accessibilityRole="button" onPress={onEditPress}>
             <Text style={[styles.addBio, { color: colors.primary }]}>
               + Add a bio
             </Text>

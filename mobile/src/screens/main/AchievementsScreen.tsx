@@ -13,6 +13,7 @@
  *   - "Check for new badges" → POST /badges/sync → celebratory toast-ish
  */
 
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState, useCallback } from "react";
 import {
   View,
@@ -28,6 +29,8 @@ import { useAuthStore } from "../../store/authStore";
 import { useBadgeStore } from "../../store/badgeStore";
 import { Colors } from "../../constants/colors";
 import { BadgeItem } from "../../types/gamification";
+import { getDateLocale } from "../../i18n";
+import { haptics } from "../../utils/haptics";
 
 interface Props {
   onBack: () => void;
@@ -44,8 +47,9 @@ const BadgeRow = React.memo(function BadgeRow({
   badge: BadgeItem;
   colors: any;
 }) {
+  const { t } = useTranslation();
   const unlockedDate = badge.unlocked_at
-    ? new Date(badge.unlocked_at).toLocaleDateString("vi-VN", {
+    ? new Date(badge.unlocked_at).toLocaleDateString(getDateLocale(), {
         year: "numeric",
         month: "short",
         day: "numeric",
@@ -77,7 +81,7 @@ const BadgeRow = React.memo(function BadgeRow({
         </Text>
         {unlockedDate && (
           <Text style={[styles.rowDate, { color: colors.primary }]}>
-            Unlocked {unlockedDate}
+            {t("achievements.unlocked_on", { date: unlockedDate })}
           </Text>
         )}
       </View>
@@ -96,6 +100,7 @@ const BadgeRow = React.memo(function BadgeRow({
 
 export default function AchievementsScreen({ onBack }: Props) {
   const { layer } = useAuthStore();
+  const { t } = useTranslation();
   const colors = Colors[layer.toLowerCase() as "light" | "shadow"];
   const { badges, unlockedCount, total, isLoading, fetch, sync } =
     useBadgeStore();
@@ -113,13 +118,16 @@ export default function AchievementsScreen({ onBack }: Props) {
     const newlyUnlocked = await sync();
     setIsSyncing(false);
     if (newlyUnlocked.length > 0) {
+      haptics.levelUp();
       setSyncMessage(
-        `🎉 Unlocked: ${newlyUnlocked.map((b) => `${b.icon} ${b.title}`).join(", ")}`,
+        t("achievements.sync_unlocked", {
+          badges: newlyUnlocked.map((b) => `${b.icon} ${b.title}`).join(", "),
+        }),
       );
     } else {
-      setSyncMessage("You're all caught up — keep exploring! 🌆");
+      setSyncMessage(t("achievements.sync_caught_up"));
     }
-  }, [sync]);
+  }, [sync, t]);
 
   const progress = total > 0 ? unlockedCount / total : 0;
 
@@ -140,12 +148,12 @@ export default function AchievementsScreen({ onBack }: Props) {
           onPress={onBack}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           accessibilityRole="button"
-          accessibilityLabel="Go back"
+          accessibilityLabel={t("a11y.go_back")}
         >
           <Text style={[styles.backArrow, { color: colors.text }]}>←</Text>
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>
-          🏆 Achievements
+          {t("achievements.title")}
         </Text>
         <View style={styles.headerSpacer} />
       </View>
@@ -153,7 +161,7 @@ export default function AchievementsScreen({ onBack }: Props) {
       {/* Progress */}
       <View style={styles.progressWrap}>
         <Text style={[styles.progressLabel, { color: colors.textSecondary }]}>
-          {unlockedCount} of {total} unlocked
+          {t("achievements.progress", { unlocked: unlockedCount, total })}
         </Text>
         <View
           style={[
@@ -176,13 +184,13 @@ export default function AchievementsScreen({ onBack }: Props) {
         onPress={handleSync}
         disabled={isSyncing}
         accessibilityRole="button"
-        accessibilityLabel="Check for new badges"
+        accessibilityLabel={t("a11y.check_badges")}
       >
         {isSyncing ? (
           <ActivityIndicator size="small" color={colors.primary} />
         ) : (
           <Text style={[styles.syncText, { color: colors.primary }]}>
-            Check for new badges ✨
+            {t("achievements.sync")}
           </Text>
         )}
       </TouchableOpacity>

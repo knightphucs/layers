@@ -151,7 +151,7 @@ export default function Button({
   };
 
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled: disabled || loading, busy: loading }}
       style={[
         styles.button,
         getButtonStyle(),

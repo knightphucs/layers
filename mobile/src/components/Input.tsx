@@ -24,6 +24,7 @@ interface InputProps extends TextInputProps {
   leftIcon?: string | React.ReactNode;
   rightIcon?: string | React.ReactNode;
   onRightIconPress?: () => void;
+  rightIconAccessibilityLabel?: string;
 }
 
 export default function Input({
@@ -34,6 +35,7 @@ export default function Input({
   leftIcon,
   rightIcon,
   onRightIconPress,
+  rightIconAccessibilityLabel,
   onFocus,
   onBlur,
   ...props
@@ -101,7 +103,7 @@ export default function Input({
 
         {/* Right Icon Rendering */}
         {rightIcon && (
-          <TouchableOpacity
+          <TouchableOpacity accessible={!!onRightIconPress} accessibilityRole="button" accessibilityLabel={rightIconAccessibilityLabel}
             onPress={onRightIconPress}
             style={styles.rightIconButton}
             activeOpacity={0.7}

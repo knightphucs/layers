@@ -8,6 +8,7 @@
  * PATTERN: React.memo, Colors[layer], Animated pulse on success.
  */
 
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useCallback, useState } from "react";
 import {
   View,
@@ -28,6 +29,7 @@ interface WaveButtonProps {
 }
 
 function WaveButtonComponent({ latitude, longitude }: WaveButtonProps) {
+  const { t } = useTranslation();
   const layer = useAuthStore((s) => s.layer);
   const colors = Colors[layer.toLowerCase() as "light" | "shadow"];
 
@@ -127,7 +129,7 @@ function WaveButtonComponent({ latitude, longitude }: WaveButtonProps) {
       )}
 
       <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("a11y.wave")}
           onPress={handlePress}
           disabled={disabled}
           activeOpacity={0.8}
@@ -200,7 +202,7 @@ const styles = StyleSheet.create({
     top: -2,
     right: -2,
     minWidth: 20,
-    height: 20,
+    minHeight: 20,
     borderRadius: 10,
     paddingHorizontal: 5,
     alignItems: "center",

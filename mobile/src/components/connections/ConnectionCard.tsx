@@ -234,7 +234,7 @@ const ConnectionCard = React.memo(
                 💫 They want to connect with you
               </Text>
               <View style={styles.incomingActions}>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   onPress={handleReject}
                   style={[styles.actionBtn, { borderColor: colors.border }]}
                   disabled={isProcessing}
@@ -248,7 +248,7 @@ const ConnectionCard = React.memo(
                     Decline
                   </Text>
                 </TouchableOpacity>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   onPress={handleAccept}
                   style={[
                     styles.actionBtn,
@@ -291,7 +291,7 @@ const ConnectionCard = React.memo(
         {isSignal &&
           !connection.upgrade_requested_by_me &&
           !connection.upgrade_requested_by_them && (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               onPress={handleRequest}
               style={[
                 styles.requestButton,
@@ -316,7 +316,7 @@ const ConnectionCard = React.memo(
 
         {/* Connected level — show Message button */}
         {isConnected && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={handleMessage}
             style={[styles.messageButton, { backgroundColor: colors.primary }]}
           >

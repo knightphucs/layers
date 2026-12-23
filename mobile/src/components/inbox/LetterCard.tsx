@@ -159,7 +159,7 @@ const LetterCard = React.memo(({ item, onPress }: LetterCardProps) => {
     : null;
 
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       onPress={handlePress}
       activeOpacity={0.7}
       style={[

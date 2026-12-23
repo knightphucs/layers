@@ -76,7 +76,7 @@ export default function LocationStatus({
   if (isPermissionDenied) {
     if (compact) {
       return (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[
             styles.compactContainer,
             { backgroundColor: colors.error + "20" },
@@ -103,14 +103,14 @@ export default function LocationStatus({
         </Text>
 
         <View style={styles.buttonRow}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.button, { backgroundColor: colors.primary }]}
             onPress={onRetry}
           >
             <Text style={styles.buttonText}>Try Again</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.buttonOutline, { borderColor: colors.primary }]}
             onPress={openSettings}
           >
@@ -127,7 +127,7 @@ export default function LocationStatus({
   if (error) {
     if (compact) {
       return (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[
             styles.compactContainer,
             { backgroundColor: colors.warning + "20" },
@@ -152,7 +152,7 @@ export default function LocationStatus({
           {error}
         </Text>
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[styles.button, { backgroundColor: colors.primary }]}
           onPress={onRetry}
         >

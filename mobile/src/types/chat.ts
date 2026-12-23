@@ -155,6 +155,9 @@ export type WSServerMessage =
   | { type: "presence"; event: "join" | "leave"; user_id: string }
   | { type: "error"; code: string; message: string }
   | { type: "pong" }
+  // User-scoped pushes (backend manager.send_to_user)
+  | { type: "level_up" }
+  | { type: "badge_unlocked"; badge: { id: string; title: string; icon: string } }
   | { type: "typing"; event: "start" | "stop"; user_id: string }
   | {
       type: "game_event";

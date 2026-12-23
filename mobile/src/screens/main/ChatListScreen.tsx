@@ -7,6 +7,7 @@
  * based on chatStore.activeRoomId).
  */
 
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useCallback } from "react";
 import {
   View,
@@ -62,7 +63,7 @@ const ChatRow = React.memo(function ChatRow({ room, onPress }: RowProps) {
   const handlePress = useCallback(() => onPress(room.id), [onPress, room.id]);
 
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       onPress={handlePress}
       activeOpacity={0.6}
       style={[
@@ -122,6 +123,7 @@ export default function ChatListScreen({
   onBack,
   onOpenRoom,
 }: ChatListScreenProps) {
+  const { t } = useTranslation();
   const layer = useAuthStore((s) => s.layer);
   const colors = Colors[layer.toLowerCase() as "light" | "shadow"];
   const user = useAuthStore((s) => s.user);
@@ -155,7 +157,7 @@ export default function ChatListScreen({
     >
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: colors.border }]}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("a11y.go_back")}
           onPress={onBack}
           style={styles.backBtn}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}

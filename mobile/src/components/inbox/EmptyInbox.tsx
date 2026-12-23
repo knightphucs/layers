@@ -85,7 +85,7 @@ export default function EmptyInbox({ category, onAction }: EmptyInboxProps) {
         {content.message}
       </Text>
       {content.action && onAction && (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={onAction}
           style={[styles.actionButton, { backgroundColor: colors.primary }]}
           activeOpacity={0.8}

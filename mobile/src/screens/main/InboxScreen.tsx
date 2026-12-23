@@ -260,7 +260,7 @@ export default function InboxScreen() {
           <Text style={[styles.errorMessage, { color: colors.textSecondary }]}>
             {error}
           </Text>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={() => {
               clearError();
               fetchInbox();
@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
   },
   unreadBadge: {
     minWidth: 28,
-    height: 28,
+    minHeight: 28,
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",

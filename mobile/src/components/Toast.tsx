@@ -140,7 +140,7 @@ function ToastItem({
         },
       ]}
     >
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={styles.toastContent}
         activeOpacity={0.8}
         onPress={() => onDismiss(toast.id)}

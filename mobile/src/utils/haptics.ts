@@ -15,40 +15,63 @@
 
 import * as Haptics from "expo-haptics";
 
+const safe = (fn: () => Promise<void>) => {
+  fn().catch(() => {
+    /* fail open — no haptic engine, no problem */
+  });
+};
+
 export const haptics = {
   /** Light tap - for button presses, toggles */
   impact: () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    safe(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium));
   },
 
   /** Light impact - subtle feedback */
   light: () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    safe(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));
   },
 
   /** Heavy impact - important actions (artifact found!) */
   heavy: () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    safe(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy));
   },
+
+  select: () => safe(() => Haptics.selectionAsync()),
+
+  /** Medium thump — the Proof of Presence unlock moment. */
+  unlock: () =>
+    safe(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)),
 
   /** Success pattern - artifact unlocked, letter sent */
   success: () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    safe(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success));
   },
+
+  /** Heavy + success double-tap — level-ups and badge unlocks. */
+  levelUp: () =>
+    safe(async () => {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+      // a breath, then the confirmation — feels like "TA-da"
+      await new Promise((r) => setTimeout(r, 120));
+      await Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Success,
+      );
+    }),
 
   /** Error pattern - action failed */
   error: () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    safe(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error));
   },
 
   /** Warning pattern - approaching geo boundary */
   warning: () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    safe(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning));
   },
 
   /** Selection tick - tab changes, picker scrolling */
   selection: () => {
-    Haptics.selectionAsync();
+    safe(() => Haptics.selectionAsync());
   },
 
   /**
@@ -57,11 +80,11 @@ export const haptics = {
    */
   glitchZone: async () => {
     // Quick triple buzz - feels eerie!
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    safe(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy));
     await new Promise((r) => setTimeout(r, 100));
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    safe(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));
     await new Promise((r) => setTimeout(r, 80));
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    safe(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy));
   },
 
   /**
@@ -69,12 +92,12 @@ export const haptics = {
    * E.g., when reading a letter from someone
    */
   heartbeat: async () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    safe(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium));
     await new Promise((r) => setTimeout(r, 150));
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    safe(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy));
     await new Promise((r) => setTimeout(r, 400));
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    safe(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium));
     await new Promise((r) => setTimeout(r, 150));
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    safe(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy));
   },
 };

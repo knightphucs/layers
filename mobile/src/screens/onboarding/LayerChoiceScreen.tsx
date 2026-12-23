@@ -11,6 +11,7 @@
  * can always flip later with the Layer Toggle on the map.
  */
 
+import { useTranslation } from "react-i18next";
 import React, { useState, useCallback, useRef, useEffect } from "react";
 import {
   View,
@@ -18,6 +19,7 @@ import {
   TouchableOpacity,
   Animated,
   StyleSheet,
+  ScrollView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -25,6 +27,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { OnboardingStackParamList } from "../../types/onboarding";
 import { Layer } from "../../types";
 import { useOnboardingStore } from "../../store/onboardingStore";
+import { haptics } from "../../utils/haptics";
 
 type Props = {
   navigation: NativeStackNavigationProp<OnboardingStackParamList, "LayerChoice">;
@@ -37,9 +40,8 @@ type Props = {
 const LAYER_CARDS: {
   layer: Layer;
   emoji: string;
-  title: string;
-  tagline: string;
-  bullets: string[];
+  /** Stem for onboarding.layer_choice.<key>_* */
+  key: "light" | "shadow";
   background: string;
   border: string;
   text: string;
@@ -48,9 +50,7 @@ const LAYER_CARDS: {
   {
     layer: "LIGHT",
     emoji: "☀️",
-    title: "Light Layer",
-    tagline: "The city that heals",
-    bullets: ["Leave memories at places you love", "Slow Mail & Paper Planes", "Gentle, warm, romantic"],
+    key: "light",
     background: "#FFF7ED",
     border: "#F59E0B",
     text: "#1E293B",
@@ -59,9 +59,7 @@ const LAYER_CARDS: {
   {
     layer: "SHADOW",
     emoji: "🌙",
-    title: "Shadow Layer",
-    tagline: "The city after midnight",
-    bullets: ["Glitch zones & urban legends", "Midnight-only secrets (23:00–03:00)", "Dark, thrilling, mysterious"],
+    key: "shadow",
     background: "#16121F",
     border: "#8B5CF6",
     text: "#E2E8F0",
@@ -75,6 +73,7 @@ const LAYER_CARDS: {
 
 export default function LayerChoiceScreen({ navigation }: Props) {
   const { chooseLayer } = useOnboardingStore();
+  const { t } = useTranslation();
   const [selected, setSelected] = useState<Layer | null>(null);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -88,6 +87,7 @@ export default function LayerChoiceScreen({ navigation }: Props) {
   }, [fadeAnim]);
 
   const handleSelect = useCallback((layer: Layer) => {
+    haptics.select();
     setSelected(layer);
   }, []);
 
@@ -101,63 +101,68 @@ export default function LayerChoiceScreen({ navigation }: Props) {
   const screenBg =
     selected === "LIGHT" ? "#F0F4FF" : selected === "SHADOW" ? "#0F0F1A" : "#101423";
   const headerColor = selected === "LIGHT" ? "#1E293B" : "#F1F5F9";
-  const subColor = selected === "LIGHT" ? "#64748B" : "#94A3B8";
+  const subColor = selected === "LIGHT" ? "#475569" : "#94A3B8";
 
   return (
     <View style={[styles.container, { backgroundColor: screenBg }]}>
       <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
         <Animated.View style={[styles.content, { opacity: fadeAnim }]}>
-          <Text style={[styles.header, { color: headerColor }]}>
-            Choose your layer
-          </Text>
-          <Text style={[styles.subHeader, { color: subColor }]}>
-            This sets your starting vibe. You can flip anytime with the toggle
-            on the map.
-          </Text>
+          <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+          >
+            <Text style={[styles.header, { color: headerColor }]}>
+              {t("onboarding.layer_choice.header")}
+            </Text>
+            <Text style={[styles.subHeader, { color: subColor }]}>
+              {t("onboarding.layer_choice.subheader")}
+            </Text>
 
-          {LAYER_CARDS.map((card) => {
-            const isSelected = selected === card.layer;
-            return (
-              <TouchableOpacity
-                key={card.layer}
-                style={[
-                  styles.card,
-                  {
-                    backgroundColor: card.background,
-                    borderColor: isSelected ? card.border : "transparent",
-                    borderWidth: isSelected ? 3 : 1,
-                    transform: [{ scale: isSelected ? 1.02 : 1 }],
-                  },
-                ]}
-                onPress={() => handleSelect(card.layer)}
-                activeOpacity={0.85}
-                accessibilityRole="button"
-                accessibilityLabel={`Choose ${card.title}`}
-                accessibilityState={{ selected: isSelected }}
-              >
-                <View style={styles.cardHeader}>
-                  <Text style={styles.cardEmoji}>{card.emoji}</Text>
-                  <View style={styles.cardTitleBlock}>
-                    <Text style={[styles.cardTitle, { color: card.text }]}>
-                      {card.title}
-                    </Text>
-                    <Text style={[styles.cardTagline, { color: card.textSecondary }]}>
-                      {card.tagline}
-                    </Text>
+            {LAYER_CARDS.map((card) => {
+              const isSelected = selected === card.layer;
+              const title = t(`onboarding.layer_choice.${card.key}_title`);
+              return (
+                <TouchableOpacity
+                  key={card.layer}
+                  style={[
+                    styles.card,
+                    {
+                      backgroundColor: card.background,
+                      borderColor: isSelected ? card.border : "transparent",
+                      borderWidth: isSelected ? 3 : 1,
+                      transform: [{ scale: isSelected ? 1.02 : 1 }],
+                    },
+                  ]}
+                  onPress={() => handleSelect(card.layer)}
+                  activeOpacity={0.85}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("a11y.choose_layer", { title })}
+                  accessibilityState={{ selected: isSelected }}
+                >
+                  <View style={styles.cardHeader}>
+                    <Text style={styles.cardEmoji}>{card.emoji}</Text>
+                    <View style={styles.cardTitleBlock}>
+                      <Text style={[styles.cardTitle, { color: card.text }]}>
+                        {title}
+                      </Text>
+                      <Text style={[styles.cardTagline, { color: card.textSecondary }]}>
+                        {t(`onboarding.layer_choice.${card.key}_tagline`)}
+                      </Text>
+                    </View>
+                    {isSelected && <Text style={styles.checkmark}>✓</Text>}
                   </View>
-                  {isSelected && <Text style={styles.checkmark}>✓</Text>}
-                </View>
-                {card.bullets.map((bullet, i) => (
-                  <Text
-                    key={i}
-                    style={[styles.bullet, { color: card.textSecondary }]}
-                  >
-                    ·  {bullet}
-                  </Text>
-                ))}
-              </TouchableOpacity>
-            );
-          })}
+                  {(["b1", "b2", "b3"] as const).map((bullet) => (
+                    <Text
+                      key={bullet}
+                      style={[styles.bullet, { color: card.textSecondary }]}
+                    >
+                      ·  {t(`onboarding.layer_choice.${card.key}_${bullet}`)}
+                    </Text>
+                  ))}
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
         </Animated.View>
 
         {/* Continue */}
@@ -177,10 +182,12 @@ export default function LayerChoiceScreen({ navigation }: Props) {
             onPress={handleContinue}
             disabled={!selected}
             accessibilityRole="button"
-            accessibilityLabel="Continue"
+            accessibilityLabel={t("a11y.continue")}
           >
             <Text style={styles.continueText}>
-              {selected ? "Continue →" : "Pick a layer to continue"}
+              {selected
+                ? t("common.continue")
+                : t("onboarding.layer_choice.pick_prompt")}
             </Text>
           </TouchableOpacity>
         </View>
@@ -202,7 +209,10 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+  },
+  scrollContent: {
     paddingHorizontal: 24,
+    paddingBottom: 16,
     paddingTop: 24,
   },
   header: {

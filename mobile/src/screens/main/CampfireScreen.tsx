@@ -149,7 +149,7 @@ export default function CampfireScreen({
 
   // Game drawer toggle row — also acts as an entry point if no game is running
   const renderGameToggle = () => (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       onPress={() => setGameOpen((v) => !v)}
       activeOpacity={0.7}
       style={[

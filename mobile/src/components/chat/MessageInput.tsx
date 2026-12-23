@@ -9,6 +9,7 @@
  * - Keyboard handled by parent (KeyboardAvoidingView wrapping)
  */
 
+import { useTranslation } from "react-i18next";
 import React, { useState, useCallback, useRef, useEffect } from "react";
 import {
   View,
@@ -41,6 +42,7 @@ function MessageInputComponent({
   banner,
   roomId,
 }: MessageInputProps) {
+  const { t } = useTranslation();
   const [text, setText] = useState("");
   const layer = useAuthStore((s) => s.layer);
   const colors = Colors[layer.toLowerCase() as "light" | "shadow"];
@@ -151,7 +153,7 @@ function MessageInputComponent({
           onBlur={fireStop}
         />
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("a11y.send_message")} hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
           onPress={handleSend}
           disabled={!canSend}
           style={[

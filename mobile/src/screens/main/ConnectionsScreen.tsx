@@ -253,7 +253,7 @@ export default function ConnectionsScreen({ onBack, onOpenMessages }: Props) {
           <Text style={[styles.errorMessage, { color: colors.textSecondary }]}>
             {error}
           </Text>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={() => {
               clearError();
               fetchConnections();
@@ -281,7 +281,7 @@ export default function ConnectionsScreen({ onBack, onOpenMessages }: Props) {
       {/* Header */}
       <View style={styles.header}>
         {onBack && (
-          <TouchableOpacity onPress={onBack} style={styles.backButton}>
+          <TouchableOpacity accessibilityRole="button" hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} onPress={onBack} style={styles.backButton}>
             <Text style={[styles.backText, { color: colors.primary }]}>
               ← Back
             </Text>
@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
   },
   pendingBadge: {
     minWidth: 28,
-    height: 28,
+    minHeight: 28,
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",

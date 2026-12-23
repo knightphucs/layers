@@ -12,6 +12,7 @@
  * PATTERN: render-guard sub-screen with onBack prop (like ConnectionsScreen).
  */
 
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState, useCallback } from "react";
 import {
   View,
@@ -30,6 +31,9 @@ import { useAuthStore } from "../../store/authStore";
 import { usersService, BlockedUser } from "../../services/users";
 import { getErrorMessage } from "../../services";
 import { Colors } from "../../constants/colors";
+import LanguagePicker from "../../components/common/LanguagePicker";
+import { getDateLocale } from "../../i18n";
+import { haptics } from "../../utils/haptics";
 
 interface Props {
   onBack: () => void;
@@ -37,6 +41,7 @@ interface Props {
 
 export default function PrivacySafetyScreen({ onBack }: Props) {
   const { layer, logout } = useAuthStore();
+  const { t } = useTranslation();
   const colors = Colors[layer.toLowerCase() as "light" | "shadow"];
 
   // Block list state
@@ -72,12 +77,12 @@ export default function PrivacySafetyScreen({ onBack }: Props) {
   const handleUnblock = useCallback(
     (user: BlockedUser) => {
       Alert.alert(
-        "Unblock user?",
-        `${user.username} will be able to interact with you again.`,
+        t("privacy.unblock_confirm_title"),
+        t("privacy.unblock_confirm_body", { username: user.username }),
         [
-          { text: "Cancel", style: "cancel" },
+          { text: t("common.cancel"), style: "cancel" },
           {
-            text: "Unblock",
+            text: t("privacy.unblock"),
             onPress: async () => {
               try {
                 await usersService.unblockUser(user.user_id);
@@ -86,14 +91,14 @@ export default function PrivacySafetyScreen({ onBack }: Props) {
                   prev.filter((b) => b.user_id !== user.user_id),
                 );
               } catch (error) {
-                Alert.alert("Error", getErrorMessage(error));
+                Alert.alert(t("privacy.error_title"), getErrorMessage(error));
               }
             },
           },
         ],
       );
     },
-    [],
+    [t],
   );
 
   // ========================================================
@@ -110,10 +115,16 @@ export default function PrivacySafetyScreen({ onBack }: Props) {
       // RootNavigator drops to Auth automatically.
       await logout();
     } catch (error) {
-      setDeleteError(getErrorMessage(error));
+      haptics.error();
+      const message = getErrorMessage(error);
+      setDeleteError(
+        message === "Password is incorrect"
+          ? t("privacy.delete_wrong_password")
+          : message,
+      );
       setIsDeleting(false);
     }
-  }, [deletePassword, logout]);
+  }, [deletePassword, logout, t]);
 
   return (
     <SafeAreaView
@@ -126,12 +137,12 @@ export default function PrivacySafetyScreen({ onBack }: Props) {
           onPress={onBack}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           accessibilityRole="button"
-          accessibilityLabel="Go back"
+          accessibilityLabel={t("a11y.go_back")}
         >
           <Text style={[styles.backArrow, { color: colors.text }]}>←</Text>
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>
-          🔒 Privacy & Safety
+          {t("privacy.title")}
         </Text>
         <View style={styles.headerSpacer} />
       </View>
@@ -142,11 +153,10 @@ export default function PrivacySafetyScreen({ onBack }: Props) {
       >
         {/* ============ BLOCKED USERS ============ */}
         <Text style={[styles.sectionTitle, { color: colors.text }]}>
-          Blocked users
+          {t("privacy.blocked_title")}
         </Text>
         <Text style={[styles.sectionDesc, { color: colors.textSecondary }]}>
-          Blocked users can't reply to your letters, connect with you, or chat
-          with you. They're never notified.
+          {t("privacy.blocked_desc")}
         </Text>
 
         {isLoadingBlocks ? (
@@ -163,7 +173,7 @@ export default function PrivacySafetyScreen({ onBack }: Props) {
             ]}
           >
             <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
-              🕊️ No blocked users. The city is peaceful.
+              {t("privacy.blocked_empty")}
             </Text>
           </View>
         ) : (
@@ -186,18 +196,21 @@ export default function PrivacySafetyScreen({ onBack }: Props) {
                 <Text
                   style={[styles.blockDate, { color: colors.textSecondary }]}
                 >
-                  Blocked{" "}
-                  {new Date(user.blocked_at).toLocaleDateString("vi-VN")}
+                  {t("privacy.blocked_on", {
+                    date: new Date(user.blocked_at).toLocaleDateString(
+                      getDateLocale(),
+                    ),
+                  })}
                 </Text>
               </View>
               <TouchableOpacity
                 style={[styles.unblockButton, { borderColor: colors.primary }]}
                 onPress={() => handleUnblock(user)}
                 accessibilityRole="button"
-                accessibilityLabel={`Unblock ${user.username}`}
+                accessibilityLabel={t("a11y.unblock", { username: user.username })}
               >
                 <Text style={[styles.unblockText, { color: colors.primary }]}>
-                  Unblock
+                  {t("privacy.unblock")}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -206,7 +219,7 @@ export default function PrivacySafetyScreen({ onBack }: Props) {
 
         {/* ============ YOUR DATA ============ */}
         <Text style={[styles.sectionTitle, { color: colors.text }]}>
-          Your data
+          {t("privacy.data_title")}
         </Text>
         <View
           style={[
@@ -215,31 +228,28 @@ export default function PrivacySafetyScreen({ onBack }: Props) {
           ]}
         >
           <Text style={[styles.dataText, { color: colors.textSecondary }]}>
-            LAYERS stores your account info, the artifacts you create, and the
-            map chunks you've explored. Your exact realtime location is never
-            stored — only ~100m exploration chunks.{"\n\n"}
-            Other users never see your precise position. Anonymous artifacts
-            stay anonymous.
+            {t("privacy.data_body")}
           </Text>
         </View>
 
+        <LanguagePicker />
+
         {/* ============ DANGER ZONE ============ */}
         <Text style={[styles.sectionTitle, { color: "#EF4444" }]}>
-          Danger zone
+          {t("privacy.danger_title")}
         </Text>
         <TouchableOpacity
           style={styles.deleteButton}
           onPress={() => setShowDeleteModal(true)}
           accessibilityRole="button"
-          accessibilityLabel="Delete account permanently"
+          accessibilityLabel={t("a11y.delete_account")}
         >
           <Text style={styles.deleteButtonText}>
-            Delete my account permanently
+            {t("privacy.delete_button")}
           </Text>
         </TouchableOpacity>
         <Text style={[styles.deleteHint, { color: colors.textSecondary }]}>
-          This erases your profile and removes your letters from the city.
-          It cannot be undone.
+          {t("privacy.delete_hint")}
         </Text>
       </ScrollView>
 
@@ -253,17 +263,17 @@ export default function PrivacySafetyScreen({ onBack }: Props) {
         }}
       >
         <View style={styles.modalBackdrop}>
-          <View
-            style={[styles.modalCard, { backgroundColor: colors.background }]}
+          <ScrollView
+            style={[styles.modalFrame, { backgroundColor: colors.background }]}
+            contentContainerStyle={styles.modalCard}
+            keyboardShouldPersistTaps="handled"
           >
             <Text style={styles.modalEmoji}>⚠️</Text>
             <Text style={[styles.modalTitle, { color: colors.text }]}>
-              Delete your account?
+              {t("privacy.delete_modal_title")}
             </Text>
             <Text style={[styles.modalBody, { color: colors.textSecondary }]}>
-              Your profile, XP, badges, and streaks will be permanently erased.
-              Your letters will be removed from the city.{"\n\n"}
-              Enter your password to confirm:
+              {t("privacy.delete_modal_body")}
             </Text>
 
             <TextInput
@@ -275,13 +285,13 @@ export default function PrivacySafetyScreen({ onBack }: Props) {
                   backgroundColor: colors.surface ?? colors.background,
                 },
               ]}
-              placeholder="Current password"
+              placeholder={t("privacy.delete_password_placeholder")}
               placeholderTextColor={colors.textSecondary}
               secureTextEntry
               value={deletePassword}
               onChangeText={setDeletePassword}
               editable={!isDeleting}
-              accessibilityLabel="Password confirmation"
+              accessibilityLabel={t("a11y.password_confirm")}
             />
 
             {deleteError && (
@@ -296,13 +306,13 @@ export default function PrivacySafetyScreen({ onBack }: Props) {
               onPress={handleDeleteConfirm}
               disabled={deletePassword.length === 0 || isDeleting}
               accessibilityRole="button"
-              accessibilityLabel="Confirm permanent deletion"
+              accessibilityLabel={t("a11y.confirm_delete")}
             >
               {isDeleting ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
                 <Text style={styles.modalDeleteText}>
-                  Delete forever
+                  {t("privacy.delete_forever")}
                 </Text>
               )}
             </TouchableOpacity>
@@ -316,15 +326,15 @@ export default function PrivacySafetyScreen({ onBack }: Props) {
               }}
               disabled={isDeleting}
               accessibilityRole="button"
-              accessibilityLabel="Cancel deletion"
+              accessibilityLabel={t("a11y.cancel_delete")}
             >
               <Text
                 style={[styles.modalCancelText, { color: colors.textSecondary }]}
               >
-                Cancel
+                {t("common.cancel")}
               </Text>
             </TouchableOpacity>
-          </View>
+          </ScrollView>
         </View>
       </Modal>
     </SafeAreaView>
@@ -399,7 +409,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     padding: 24,
   },
-  modalCard: { borderRadius: 20, padding: 24, alignItems: "center" },
+  modalFrame: { flexGrow: 0, borderRadius: 20 },
+  modalCard: { padding: 24, alignItems: "center" },
   modalEmoji: { fontSize: 44, marginBottom: 8 },
   modalTitle: { fontSize: 20, fontWeight: "800", marginBottom: 8 },
   modalBody: { fontSize: 14, lineHeight: 21, textAlign: "center" },

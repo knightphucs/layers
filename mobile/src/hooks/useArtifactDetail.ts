@@ -20,6 +20,7 @@ import { useState, useCallback } from "react";
 import { useLocationStore } from "../store/locationStore";
 import { artifactService } from "../services/artifacts";
 import { ArtifactDetailData } from "../components/detail/ArtifactDetailSheet";
+import { haptics } from "../utils/haptics";
 
 const TARGETED_LOCK_MESSAGE = "This artifact is for someone else";
 
@@ -73,7 +74,11 @@ export function useArtifactDetail() {
         );
 
         if (result.success && result.data) {
-          setDetailData(result.data as unknown as ArtifactDetailData);
+          const detail = result.data as unknown as ArtifactDetailData;
+          setDetailData(detail);
+          // Proof of Presence: content arrived unlocked. The passcode path
+          // buzzes from UnlockAnimation instead, so it is not repeated there.
+          if (!detail.is_locked && detail.payload) haptics.unlock();
         } else if (result.error === "This artifact no longer exists") {
           setDetailData(null);
         } else {

@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import {
   View,
   Text,
@@ -41,6 +42,7 @@ const useDebounce = () => {
 };
 
 export default function RegisterScreen({ navigation }: Props) {
+  const { t } = useTranslation();
   // Form state
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -425,6 +427,7 @@ export default function RegisterScreen({ navigation }: Props) {
                     color={colors.textSecondary}
                   />
                 }
+                rightIconAccessibilityLabel={t("a11y.toggle_password")}
                 onRightIconPress={() => setShowPassword(!showPassword)}
                 editable={!loading}
               />
@@ -510,7 +513,7 @@ export default function RegisterScreen({ navigation }: Props) {
             <Text style={[styles.footerText, { color: colors.textSecondary }]}>
               Already have an account?{" "}
             </Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               onPress={() => navigation.navigate("Login")}
               disabled={loading}
               style={styles.signinTouchable}

@@ -64,7 +64,7 @@ const CategoryFilter = React.memo(
             const count = unreadCounts?.[cat.key] || 0;
 
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: isActive }} hitSlop={{ top: 8, bottom: 8 }}
                 key={cat.key}
                 onPress={() => onSelect(cat.key)}
                 activeOpacity={0.7}
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
   },
   badge: {
     minWidth: 18,
-    height: 18,
+    minHeight: 18,
     borderRadius: 9,
     alignItems: "center",
     justifyContent: "center",

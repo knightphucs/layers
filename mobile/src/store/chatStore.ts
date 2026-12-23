@@ -38,6 +38,7 @@ import {
   WSConnectionState,
   WSServerMessage,
 } from "../types/chat";
+import { haptics } from "../utils/haptics";
 
 // ============================================================
 // HELPERS
@@ -586,6 +587,10 @@ export const useChatStore = create<ChatState>((set, get) => ({
   // _handleFrame — internal: route incoming WS frames
   // ============================================================
   _handleFrame: (frame) => {
+    if (frame.type === "level_up" || frame.type === "badge_unlocked") {
+      haptics.levelUp();
+      return;
+    }
     if (frame.type === "message") {
       const incoming: ChatMessageWithStatus = { ...frame.data, status: "sent" };
       set((state) => {

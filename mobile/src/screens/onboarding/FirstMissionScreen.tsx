@@ -10,6 +10,7 @@
  * No manual navigation reset needed.
  */
 
+import { useTranslation } from "react-i18next";
 import React, { useRef, useEffect, useCallback, useState } from "react";
 import {
   View,
@@ -17,6 +18,7 @@ import {
   Animated,
   TouchableOpacity,
   StyleSheet,
+  ScrollView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -24,10 +26,12 @@ import { FIRST_MISSIONS } from "../../types/onboarding";
 import { useOnboardingStore } from "../../store/onboardingStore";
 import { useAuthStore } from "../../store/authStore";
 import { Colors } from "../../constants/colors";
+import { haptics } from "../../utils/haptics";
 
 export default function FirstMissionScreen() {
   const { completeOnboarding } = useOnboardingStore();
   const { layer } = useAuthStore();
+  const { t } = useTranslation();
   const colors = Colors[layer.toLowerCase() as "light" | "shadow"];
 
   const [isEntering, setIsEntering] = useState(false);
@@ -73,6 +77,7 @@ export default function FirstMissionScreen() {
   const handleEnter = useCallback(async () => {
     if (isEntering) return;
     setIsEntering(true);
+    haptics.success();
     await completeOnboarding();
     // RootNavigator switches to MainNavigator automatically.
   }, [isEntering, completeOnboarding]);
@@ -88,43 +93,47 @@ export default function FirstMissionScreen() {
           { opacity: fadeAnim, transform: [{ translateY: slideAnim }] },
         ]}
       >
-        <Text style={styles.headerEmoji}>🌫️</Text>
-        <Text style={[styles.header, { color: colors.text }]}>
-          The fog is waiting
-        </Text>
-        <Text style={[styles.subHeader, { color: colors.textSecondary }]}>
-          Your first missions are live. Every step outside lifts the fog and
-          earns XP.
-        </Text>
-
-        {FIRST_MISSIONS.map((mission, i) => (
-          <View
-            key={i}
-            style={[
-              styles.missionCard,
-              {
-                backgroundColor: colors.surface ?? colors.background,
-                borderColor: colors.border ?? "rgba(128,128,128,0.3)",
-              },
-            ]}
+          <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
           >
-            <Text style={styles.missionIcon}>{mission.icon}</Text>
-            <View style={styles.missionContent}>
-              <Text style={[styles.missionTitle, { color: colors.text }]}>
-                {mission.title}
-              </Text>
-              <Text
-                style={[styles.missionDesc, { color: colors.textSecondary }]}
-              >
-                {mission.description}
-              </Text>
+          <Text style={styles.headerEmoji}>🌫️</Text>
+          <Text style={[styles.header, { color: colors.text }]}>
+            {t("onboarding.first_mission.header")}
+          </Text>
+          <Text style={[styles.subHeader, { color: colors.textSecondary }]}>
+            {t("onboarding.first_mission.subheader")}
+          </Text>
+
+          {FIRST_MISSIONS.map((mission) => (
+            <View
+              key={mission.key}
+              style={[
+                styles.missionCard,
+                {
+                  backgroundColor: colors.surface ?? colors.background,
+                  borderColor: colors.border ?? "rgba(128,128,128,0.3)",
+                },
+              ]}
+            >
+              <Text style={styles.missionIcon}>{mission.icon}</Text>
+              <View style={styles.missionContent}>
+                <Text style={[styles.missionTitle, { color: colors.text }]}>
+                  {t(`onboarding.first_mission.${mission.key}_title`)}
+                </Text>
+                <Text
+                  style={[styles.missionDesc, { color: colors.textSecondary }]}
+                >
+                  {t(`onboarding.first_mission.${mission.key}_desc`)}
+                </Text>
+              </View>
+              <View style={[styles.xpBadge, { backgroundColor: colors.primary }]}>
+                <Text style={styles.xpText}>+{mission.xpReward} XP</Text>
+              </View>
             </View>
-            <View style={[styles.xpBadge, { backgroundColor: colors.primary }]}>
-              <Text style={styles.xpText}>+{mission.xpReward} XP</Text>
-            </View>
-          </View>
-        ))}
-      </Animated.View>
+          ))}
+          </ScrollView>
+        </Animated.View>
 
       <View style={styles.footer}>
         {/* Glow ring behind CTA */}
@@ -139,10 +148,12 @@ export default function FirstMissionScreen() {
           onPress={handleEnter}
           disabled={isEntering}
           accessibilityRole="button"
-          accessibilityLabel="Enter LAYERS"
+          accessibilityLabel={t("a11y.enter")}
         >
           <Text style={styles.enterText}>
-            {isEntering ? "Opening the map..." : "Enter LAYERS 🌆"}
+            {isEntering
+              ? t("onboarding.first_mission.entering")
+              : t("onboarding.first_mission.enter")}
           </Text>
         </TouchableOpacity>
       </View>
@@ -160,7 +171,10 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+  },
+  scrollContent: {
     paddingHorizontal: 24,
+    paddingBottom: 16,
     paddingTop: 32,
   },
   headerEmoji: {
