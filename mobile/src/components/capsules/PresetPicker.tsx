@@ -37,7 +37,7 @@ const PresetPicker = React.memo(({ selected, onSelect }: PresetPickerProps) => {
         {CAPSULE_PRESETS.map((preset) => {
           const isActive = selected === preset.key;
           return (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={preset.key}
               onPress={() => onSelect(preset.key)}
               activeOpacity={0.7}

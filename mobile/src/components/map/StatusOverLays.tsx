@@ -202,7 +202,7 @@ export class MapErrorBoundary extends Component<
           >
             Something went wrong rendering the map. This is usually temporary.
           </Text>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[
               styles.retryBtn,
               {

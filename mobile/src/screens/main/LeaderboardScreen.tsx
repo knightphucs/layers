@@ -62,7 +62,7 @@ export default function LeaderboardScreen() {
         {TABS.map((t) => {
           const active = scope === t.key;
           return (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={t.key}
               onPress={() => setScope(t.key)}
               style={[

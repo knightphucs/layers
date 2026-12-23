@@ -68,7 +68,7 @@ const LevelFilter = React.memo(
             const count = counts[f.key as keyof typeof counts];
 
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: isActive }} hitSlop={{ top: 8, bottom: 8 }}
                 key={f.key}
                 onPress={() => onSelect(f.key)}
                 activeOpacity={0.7}

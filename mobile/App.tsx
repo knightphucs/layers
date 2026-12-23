@@ -8,7 +8,7 @@
  * - Error boundary wrapper
  */
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { StatusBar, View, Text, StyleSheet } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -24,6 +24,9 @@ import OfflineBanner from "./src/components/OfflineBanner";
 
 // Store
 import { useAuthStore } from "./src/store/authStore";
+
+// i18n
+import { initI18n } from "./src/i18n";
 
 // ============================================================
 // ERROR BOUNDARY - Catches crashes, shows friendly message
@@ -119,6 +122,17 @@ function DynamicStatusBar() {
 import { Platform } from "react-native";
 
 export default function App() {
+  // Strings must be loaded before the first screen renders. A failed init
+  // still renders: a missing translation beats a blank app.
+  const [i18nReady, setI18nReady] = useState(false);
+  useEffect(() => {
+    initI18n()
+      .catch((error) => console.error("[i18n] init failed:", error))
+      .finally(() => setI18nReady(true));
+  }, []);
+
+  if (!i18nReady) return null;
+
   return (
     <ErrorBoundary>
       <GestureHandlerRootView style={{ flex: 1 }}>

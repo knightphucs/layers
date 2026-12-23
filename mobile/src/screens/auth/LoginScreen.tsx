@@ -2,6 +2,7 @@
 // src/screens/auth/LoginScreen.tsx
 // ===========================================
 
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect, useRef } from "react";
 import {
   View,
@@ -30,6 +31,7 @@ type Props = {
 };
 
 export default function LoginScreen({ navigation }: Props) {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -245,12 +247,13 @@ export default function LoginScreen({ navigation }: Props) {
                     color={colors.textSecondary}
                   />
                 }
+                rightIconAccessibilityLabel={t("a11y.toggle_password")}
                 onRightIconPress={() => setShowPassword(!showPassword)}
                 editable={!loading}
               />
             </View>
 
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               onPress={() => navigation.navigate("ForgotPassword")}
               style={styles.forgotLink}
               disabled={loading}
@@ -295,7 +298,7 @@ export default function LoginScreen({ navigation }: Props) {
             <Text style={[styles.footerText, { color: colors.textSecondary }]}>
               Don't have an account?{" "}
             </Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               onPress={() => navigation.navigate("Register")}
               disabled={loading}
               style={styles.signupTouchable}

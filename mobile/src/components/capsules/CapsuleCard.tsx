@@ -120,7 +120,7 @@ const CapsuleCard = React.memo(({ capsule, onPress }: CapsuleCardProps) => {
 
   return (
     <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         onPress={handlePress}
         activeOpacity={0.85}
         style={[
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     right: 0,
     width: 18,
-    height: 18,
+    minHeight: 18,
     borderRadius: 9,
     backgroundColor: "#000",
     alignItems: "center",

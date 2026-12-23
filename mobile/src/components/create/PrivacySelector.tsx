@@ -97,7 +97,7 @@ function PrivacySelectorComponent({
         {OPTIONS.map((option) => {
           const isSelected = selected === option.mode;
           return (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={option.mode}
               style={[
                 styles.optionCard,

@@ -10,6 +10,7 @@
  * ✅ Clustering: Render mượt mà marker và cluster.
  */
 
+import { useTranslation } from "react-i18next";
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
   View,
@@ -103,6 +104,7 @@ const SHADOW_MAP_STYLE = [
 // ============================================================
 
 function MapScreenInner() {
+  const { t } = useTranslation();
   // ---- MAP REF & STATE ----
   const mapRef = useRef<MapView>(null);
   const [mapReady, setMapReady] = useState(false);
@@ -507,7 +509,7 @@ function MapScreenInner() {
           >
             <View style={styles.topSingleRow} pointerEvents="box-none">
               {/* Nút Layer Toggle (Left) */}
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[
                   styles.compactPill,
                   { backgroundColor: colors.surface }, // Removed marginRight: 8 here
@@ -585,7 +587,7 @@ function MapScreenInner() {
 
           {/* ======== RIGHT VERTICAL TOOLBAR ======== */}
           <View style={styles.rightToolbar} pointerEvents="box-none">
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("a11y.toggle_location")}
               style={[styles.actionBtn, { backgroundColor: colors.surface }]}
               onPress={() => {
                 haptics.selection();
@@ -596,7 +598,7 @@ function MapScreenInner() {
               <Text style={styles.actionIcon}>{isWatching ? "📍" : "📌"}</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("a11y.toggle_fog")}
               style={[styles.actionBtn, { backgroundColor: colors.surface }]}
               onPress={() => setShowFog(!showFog)}
               activeOpacity={0.7}
@@ -604,7 +606,7 @@ function MapScreenInner() {
               <Text style={styles.actionIcon}>{showFog ? "🌫️" : "👁️"}</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("a11y.open_campfire")}
               style={[styles.actionBtn, { backgroundColor: colors.surface }]}
               onPress={handleOpenCampfire}
               activeOpacity={0.7}
@@ -612,7 +614,7 @@ function MapScreenInner() {
               <Text style={styles.actionIcon}>🔥</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("a11y.recenter")}
               style={[styles.actionBtn, { backgroundColor: colors.surface }]}
               onPress={handleRecenter}
               activeOpacity={0.7}
@@ -632,7 +634,7 @@ function MapScreenInner() {
             style={styles.bottomOverlay}
             pointerEvents="box-none"
           >
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[
                 styles.createFab,
                 { backgroundColor: isShadowMode ? "#8B5CF6" : "#3B82F6" },

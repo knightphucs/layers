@@ -115,7 +115,7 @@ function ContentTypePickerComponent({ selected, onSelect, isShadow }: Props) {
           const emoji = isShadow ? option.shadowEmoji : option.emoji;
 
           return (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={option.type}
               style={[
                 styles.typeCard,

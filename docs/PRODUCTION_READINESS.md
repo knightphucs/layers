@@ -226,9 +226,10 @@ Worth stating, so the list above is not read as "nothing works":
 - **Anti-cheat** is implemented, not just designed: mock-GPS flag, jump detection, drop limits.
 - **Client resilience.** Axios refresh-token queue, WebSocket reconnect with backoff, offline
   banner, error boundary.
-- **Account deletion is real.** `DELETE /auth/me/delete` requires password confirmation, then
-  anonymizes PII and removes artifacts — the thing app stores and privacy regulators ask about,
-  already built rather than promised.
+- **Account deletion is real.** `POST /auth/me/delete` requires password confirmation, then
+  anonymizes PII, erases XP, badges, streaks and the current avatar file, and removes artifacts —
+  the thing app stores and privacy regulators ask about, already built rather than promised.
+  Avatars replaced earlier are still left in storage: nothing records who uploaded them.
 
 ---
 

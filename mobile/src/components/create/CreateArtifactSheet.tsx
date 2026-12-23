@@ -252,7 +252,7 @@ function CreateArtifactSheetComponent({
     <View style={StyleSheet.absoluteFill}>
       {/* Backdrop */}
       <Animated.View style={[styles.backdrop, { opacity: backdropOpacity }]}>
-        <TouchableOpacity
+        <TouchableOpacity accessible={false}
           style={StyleSheet.absoluteFill}
           onPress={onClose}
           activeOpacity={1}
@@ -286,7 +286,7 @@ function CreateArtifactSheetComponent({
 
           {/* Header */}
           <View style={styles.header}>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity accessibilityRole="button" hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} onPress={onClose}>
               <Text style={[styles.cancelText, { color: subtextColor }]}>
                 Cancel
               </Text>
@@ -373,7 +373,7 @@ function CreateArtifactSheetComponent({
                 Which layer?
               </Text>
               <View style={styles.layerRow}>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[
                     styles.layerOption,
                     {
@@ -404,7 +404,7 @@ function CreateArtifactSheetComponent({
                   </Text>
                 </TouchableOpacity>
 
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[
                     styles.layerOption,
                     {
@@ -450,7 +450,7 @@ function CreateArtifactSheetComponent({
 
           {/* Submit Button */}
           <View style={styles.submitContainer}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={[
                 styles.submitBtn,
                 {

@@ -143,7 +143,7 @@ export default function PaperPlaneScreen({ onBack }: Props) {
         {/* Header */}
         <View style={styles.header}>
           {onBack && (
-            <TouchableOpacity onPress={onBack} disabled={isThrowing}>
+            <TouchableOpacity accessibilityRole="button" hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} onPress={onBack} disabled={isThrowing}>
               <Text style={[styles.backText, { color: colors.primary }]}>
                 ← Back
               </Text>
@@ -230,7 +230,7 @@ export default function PaperPlaneScreen({ onBack }: Props) {
 
         {/* Throw button */}
         <View style={styles.footer}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={handleThrow}
             disabled={!canThrow}
             style={[

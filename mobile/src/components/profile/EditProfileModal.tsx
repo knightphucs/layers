@@ -10,6 +10,7 @@
  * Note: Avatar upload requires expo-image-picker. If not available, shows alert.
  */
 
+import { useTranslation } from "react-i18next";
 import React, { useState, useCallback } from "react";
 import {
   View,
@@ -44,6 +45,7 @@ export default function EditProfileModal({
   user,
   onSaved,
 }: EditProfileModalProps) {
+  const { t } = useTranslation();
   const layer = useAuthStore((s) => s.layer);
   const colors = Colors[layer.toLowerCase() as "light" | "shadow"];
 
@@ -188,7 +190,7 @@ export default function EditProfileModal({
 
           {/* Header */}
           <View style={styles.header}>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity accessibilityRole="button" hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} onPress={onClose}>
               <Text
                 style={[styles.cancelText, { color: colors.textSecondary }]}
               >
@@ -198,7 +200,7 @@ export default function EditProfileModal({
             <Text style={[styles.title, { color: colors.text }]}>
               Edit Profile
             </Text>
-            <TouchableOpacity onPress={handleSave} disabled={isSaving}>
+            <TouchableOpacity accessibilityRole="button" onPress={handleSave} disabled={isSaving}>
               {isSaving ? (
                 <ActivityIndicator size="small" color={colors.primary} />
               ) : (
@@ -211,7 +213,7 @@ export default function EditProfileModal({
 
           <ScrollView showsVerticalScrollIndicator={false}>
             {/* Avatar */}
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("a11y.change_avatar")}
               onPress={handlePickAvatar}
               style={styles.avatarSection}
               activeOpacity={0.7}

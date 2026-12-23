@@ -22,6 +22,7 @@
  *   POST /api/v1/artifacts/{id}/reply
  */
 
+import { useTranslation } from "react-i18next";
 import React, { useState, useRef, useEffect, useCallback, memo } from "react";
 import {
   View,
@@ -243,6 +244,7 @@ function ArtifactDetailSheetComponent({
   // ========================================================
 
   const renderLockedState = () => {
+  const { t } = useTranslation();
     if (!data) return null;
     const distance = data.distance_meters;
     const reason = data.lock_reason;
@@ -324,7 +326,7 @@ function ArtifactDetailSheetComponent({
               returnKeyType="go"
               onSubmitEditing={handlePasscodeSubmit}
             />
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("a11y.submit_passcode")}
               style={[styles.passcodeBtn, { backgroundColor: accent }]}
               onPress={handlePasscodeSubmit}
               disabled={isVerifying || !passcodeInput.trim()}
@@ -379,7 +381,7 @@ function ArtifactDetailSheetComponent({
 
         {/* Reply section */}
         {!replyMode ? (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.replyBtn, { borderColor: accent + "40" }]}
             onPress={() => setReplyMode(true)}
             activeOpacity={0.7}
@@ -411,12 +413,12 @@ function ArtifactDetailSheetComponent({
               autoFocus
             />
             <View style={styles.replyActions}>
-              <TouchableOpacity onPress={() => setReplyMode(false)}>
+              <TouchableOpacity accessibilityRole="button" onPress={() => setReplyMode(false)}>
                 <Text style={[styles.replyCancelText, { color: subtextColor }]}>
                   Cancel
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[
                   styles.replySendBtn,
                   {
@@ -445,7 +447,7 @@ function ArtifactDetailSheetComponent({
     <View style={StyleSheet.absoluteFill}>
       {/* Backdrop */}
       <Animated.View style={[styles.backdrop, { opacity: backdropOpacity }]}>
-        <TouchableOpacity
+        <TouchableOpacity accessible={false}
           style={StyleSheet.absoluteFill}
           onPress={onClose}
           activeOpacity={1}
@@ -479,7 +481,7 @@ function ArtifactDetailSheetComponent({
 
           {/* Header */}
           <View style={styles.header}>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity accessibilityRole="button" hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} onPress={onClose}>
               <Text style={[styles.closeText, { color: subtextColor }]}>
                 Close
               </Text>
@@ -546,7 +548,7 @@ function ArtifactDetailSheetComponent({
                   data.lock_reason === "distance" &&
                   data.distance_meters &&
                   data.distance_meters <= 50 && (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={[styles.unlockBtn, { backgroundColor: accent }]}
                       onPress={handleUnlock}
                       activeOpacity={0.8}

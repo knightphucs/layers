@@ -6,14 +6,18 @@ and profile updates.
 """
 
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import datetime, timezone
 from typing import Optional
 import logging
+import re
 from urllib.parse import urlsplit, urlunsplit
 
+from app.models.quest_completion import QuestCompletion
 from app.models.user import User
+from app.models.user_badge import UserBadge
+from app.models.xp_event import XPEvent
 from app.schemas.auth import (
     UserRegister,
     UserLogin,
@@ -40,9 +44,14 @@ from app.core.reset_token import (
     is_token_expired,
 )
 from app.core.config import settings
+from app.core.storage import delete_object
+from app.services.leaderboard_service import LeaderboardService
 
 
 logger = logging.getLogger(__name__)
+
+# Object names written by storage.upload_avatar, bare or inside a URL
+AVATAR_OBJECT = re.compile(r"avatars/[0-9a-f]{32}\.[a-z]+")
 
 
 class AuthService:
@@ -404,9 +413,10 @@ class AuthService:
     ) -> MessageResponse:
         """PERMANENT deletion (App Store requirement).
 
-        Anonymizes PII, removes the user's artifacts from the city, and
-        deactivates the account. Existing JWTs die automatically because
-        get_current_user rejects inactive users.
+        Anonymizes PII, erases XP, badges, streaks and the avatar file,
+        removes the user's artifacts from the city, and deactivates the
+        account. Existing JWTs die automatically because get_current_user
+        rejects inactive users.
         """
         if not verify_password(password, user.password_hash):
             raise HTTPException(
@@ -416,6 +426,8 @@ class AuthService:
 
         import secrets
         suffix = secrets.token_hex(4)
+
+        avatar_object = await AuthService._exclusive_avatar_object(db, user)
 
         # 1. Anonymize PII
         user.email = f"deleted_{suffix}@deleted.layers.invalid"
@@ -432,12 +444,53 @@ class AuthService:
         for artifact in artifacts:
             artifact.status = ArtifactStatus.DELETED
 
-        # 3. Deactivate — kills all outstanding tokens via get_current_user
+        # 3. Erase progress: XP, badges, streaks and the history behind them
+        for model in (XPEvent, UserBadge, QuestCompletion):
+            await db.execute(delete(model).where(model.user_id == user.id))
+        user.experience_points = 0
+        user.level = 1
+        user.current_streak = 0
+        user.longest_streak = 0
+        user.last_quest_date = None
+
+        # 4. Deactivate — kills all outstanding tokens via get_current_user
         user.is_active = False
 
         await db.commit()
+
+        # Outside Postgres nothing can be rolled back, so this runs only after
+        # the commit. A storage or Redis outage must not fail the deletion.
+        if avatar_object:
+            try:
+                await delete_object(avatar_object)
+            except Exception as e:  # noqa: BLE001
+                logger.error(
+                    "Avatar not deleted, remove by hand: %s (%s)", avatar_object, e
+                )
+        await LeaderboardService.remove(user.id)
+
         logger.info(f"Account permanently deleted (anonymized): {suffix}")
         return MessageResponse(message="Your account has been permanently deleted.")
+
+    @staticmethod
+    async def _exclusive_avatar_object(
+        db: AsyncSession, user: User
+    ) -> Optional[str]:
+        """The stored avatar object that is safe to delete with this account.
+
+        profile updates accept any avatar_url, so it may point at someone
+        else's upload. Skip objects another account also references.
+        """
+        match = AVATAR_OBJECT.search(user.avatar_url or "")
+        if not match:
+            return None
+        name = match.group(0)
+        shared = await db.scalar(
+            select(User.id)
+            .where(User.id != user.id, User.avatar_url.contains(name))
+            .limit(1)
+        )
+        return None if shared else name
 
     # ========================================================
     # AVAILABILITY CHECKS

@@ -16,6 +16,7 @@
  * same approach as ArtifactDetailSheet on the map.
  */
 
+import { useTranslation } from "react-i18next";
 import React, { useRef, useEffect, useCallback } from "react";
 import {
   View,
@@ -31,19 +32,20 @@ import {
 import { useAuthStore } from "../../store/authStore";
 import { Colors } from "../../constants/colors";
 import { InboxItem } from "../../types/inbox";
+import { getDateLocale } from "../../i18n";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 const SHEET_HEIGHT = SCREEN_HEIGHT * 0.72;
 
-// Content type → display config (mirrors InboxScreen's CONTENT_ICONS)
-const READER_CONFIG: Record<string, { icon: string; label: string }> = {
-  LETTER: { icon: "✉️", label: "Letter" },
-  VOICE: { icon: "🎙️", label: "Voice Memory" },
-  PHOTO: { icon: "📷", label: "Photo Memory" },
-  PAPER_PLANE: { icon: "✈️", label: "Paper Plane" },
-  TIME_CAPSULE: { icon: "⏰", label: "Time Capsule" },
-  NOTEBOOK: { icon: "📓", label: "Shared Notebook" },
-  VOUCHER: { icon: "🎁", label: "Voucher" },
+// Content type → icon; the label is inbox.content_type.<type>
+const READER_ICONS: Record<string, string> = {
+  LETTER: "✉️",
+  VOICE: "🎙️",
+  PHOTO: "📷",
+  PAPER_PLANE: "✈️",
+  TIME_CAPSULE: "⏰",
+  NOTEBOOK: "📓",
+  VOUCHER: "🎁",
 };
 
 interface Props {
@@ -55,6 +57,7 @@ interface Props {
 
 export default function LetterReaderSheet({ item, onClose, onReply }: Props) {
   const { layer } = useAuthStore();
+  const { t } = useTranslation();
   const colors = Colors[layer.toLowerCase() as "light" | "shadow"];
 
   const slideAnim = useRef(new Animated.Value(SHEET_HEIGHT)).current;
@@ -106,15 +109,19 @@ export default function LetterReaderSheet({ item, onClose, onReply }: Props) {
   if (!item) return null;
 
   const { artifact, sender } = item;
-  const config = READER_CONFIG[artifact.content_type] || {
-    icon: "📦",
-    label: "Artifact",
-  };
+  const knownType = artifact.content_type in READER_ICONS;
+  const icon = knownType ? READER_ICONS[artifact.content_type] : "📦";
+  const label = t(
+    `inbox.content_type.${knownType ? artifact.content_type : "OTHER"}`,
+  );
   const payload = artifact.payload || {};
   const bodyText: string =
-    payload.text || payload.caption || payload.title || "No content available";
+    payload.text ||
+    payload.caption ||
+    payload.title ||
+    t("inbox.reader.no_content");
 
-  const receivedDate = new Date(item.received_at).toLocaleDateString("vi-VN", {
+  const receivedDate = new Date(item.received_at).toLocaleDateString(getDateLocale(), {
     weekday: "long",
     year: "numeric",
     month: "long",
@@ -132,7 +139,7 @@ export default function LetterReaderSheet({ item, onClose, onReply }: Props) {
       statusBarTranslucent
     >
       {/* Backdrop — tap to dismiss */}
-      <TouchableWithoutFeedback onPress={handleClose}>
+      <TouchableWithoutFeedback accessible={false} onPress={handleClose}>
         <View style={styles.backdrop} />
       </TouchableWithoutFeedback>
 
@@ -151,22 +158,22 @@ export default function LetterReaderSheet({ item, onClose, onReply }: Props) {
 
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.headerIcon}>{config.icon}</Text>
+          <Text style={styles.headerIcon}>{icon}</Text>
           <View style={styles.headerText}>
             <Text style={[styles.headerLabel, { color: colors.textSecondary }]}>
-              {config.label}
+              {label}
             </Text>
             <Text style={[styles.headerSender, { color: colors.text }]}>
               {sender?.username
-                ? `From ${sender.username}`
-                : "From a stranger in the city"}
+                ? t("inbox.reader.from_user", { username: sender.username })
+                : t("inbox.reader.from_stranger")}
             </Text>
           </View>
           <TouchableOpacity
             onPress={handleClose}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             accessibilityRole="button"
-            accessibilityLabel="Close letter"
+            accessibilityLabel={t("a11y.close_letter")}
           >
             <Text style={[styles.closeX, { color: colors.textSecondary }]}>✕</Text>
           </TouchableOpacity>
@@ -196,21 +203,20 @@ export default function LetterReaderSheet({ item, onClose, onReply }: Props) {
               {/* VOICE stub — player lands with the Echo System post-launch */}
               {artifact.content_type === "VOICE" && (
                 <Text style={[styles.voiceStub, { color: colors.textSecondary }]}>
-                  🎙️ Voice playback arrives with the Echo System — coming soon.
+                  {t("inbox.reader.voice_stub")}
                 </Text>
               )}
             </View>
 
             {/* Meta footer */}
             <Text style={[styles.meta, { color: colors.textSecondary }]}>
-              Received {receivedDate}
+              {t("inbox.reader.received", { date: receivedDate })}
             </Text>
-            {artifact.reply_count ? artifact.reply_count > 0 && (
+            {(artifact.reply_count ?? 0) > 0 && (
               <Text style={[styles.meta, { color: colors.textSecondary }]}>
-                💬 {artifact.reply_count}{" "}
-                {artifact.reply_count === 1 ? "reply" : "replies"} so far
+                {t("inbox.reader.replies", { count: artifact.reply_count })}
               </Text>
-            ) : null}
+            )}
           </ScrollView>
         </Animated.View>
 
@@ -221,9 +227,9 @@ export default function LetterReaderSheet({ item, onClose, onReply }: Props) {
               style={[styles.replyButton, { backgroundColor: colors.primary }]}
               onPress={handleReplyPress}
               accessibilityRole="button"
-              accessibilityLabel="Reply with Slow Mail"
+              accessibilityLabel={t("a11y.reply_slow_mail")}
             >
-              <Text style={styles.replyText}>Reply ✉️  (arrives in 6–12h)</Text>
+              <Text style={styles.replyText}>{t("inbox.reader.reply_button")}</Text>
             </TouchableOpacity>
           )}
         </View>

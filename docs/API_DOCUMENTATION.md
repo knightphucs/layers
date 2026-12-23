@@ -43,7 +43,7 @@ Legend: ✅ = Bearer token required · 🔓 = no auth · 🛡️ = admin only.
 | GET    | `/auth/me`                        | ✅   | Get current user profile                   |
 | PUT    | `/auth/me`                        | ✅   | Update profile                             |
 | DELETE | `/auth/me`                        | ✅   | Deactivate account (soft, reversible)      |
-| DELETE | `/auth/me/delete`                 | ✅   | Permanent delete: anonymize PII, remove artifacts (password required) |
+| POST   | `/auth/me/delete`                 | ✅   | Permanent delete: anonymize PII, erase XP/badges/streaks/avatar, remove artifacts (password required) |
 | POST   | `/auth/logout`                    | ✅   | Logout (stateless JWT — logs it only)      |
 | GET    | `/auth/check-email/{email}`       | 🔓   | Check email availability                   |
 | GET    | `/auth/check-username/{username}` | 🔓   | Check username availability                |

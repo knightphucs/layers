@@ -11,6 +11,7 @@
  *   - Skip is always available (respect the user's time).
  */
 
+import { useTranslation } from "react-i18next";
 import React, { useRef, useState, useCallback, useEffect } from "react";
 import {
   View,
@@ -20,6 +21,7 @@ import {
   Dimensions,
   TouchableOpacity,
   StyleSheet,
+  ScrollView,
   ListViewToken,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -48,7 +50,7 @@ const PAGE_THEMES = {
   light: {
     background: "#F0F4FF",
     text: "#1E293B",
-    textSecondary: "#64748B",
+    textSecondary: "#475569",
     accent: "#F59E0B",
   },
   shadow: {
@@ -69,6 +71,7 @@ const StoryPageItem = React.memo(function StoryPageItem({
   page: StoryPage;
 }) {
   const theme = PAGE_THEMES[page.theme];
+  const { t } = useTranslation();
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -91,20 +94,23 @@ const StoryPageItem = React.memo(function StoryPageItem({
   }, [pulseAnim]);
 
   return (
-    <View style={[styles.page, { backgroundColor: theme.background }]}>
+    <ScrollView
+      style={[styles.pageFrame, { backgroundColor: theme.background }]}
+      contentContainerStyle={styles.page}
+    >
       <Animated.Text
         style={[styles.pageEmoji, { transform: [{ scale: pulseAnim }] }]}
       >
         {page.emoji}
       </Animated.Text>
       <Text style={[styles.pageTitle, { color: theme.text }]}>
-        {page.title}
+        {t(`onboarding.story.${page.key}_title`)}
       </Text>
       <View style={[styles.accentBar, { backgroundColor: theme.accent }]} />
       <Text style={[styles.pageBody, { color: theme.textSecondary }]}>
-        {page.body}
+        {t(`onboarding.story.${page.key}_body`)}
       </Text>
-    </View>
+    </ScrollView>
   );
 });
 
@@ -115,6 +121,7 @@ const StoryPageItem = React.memo(function StoryPageItem({
 export default function StoryIntroScreen({ navigation }: Props) {
   const listRef = useRef<FlatList<StoryPage>>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const { t } = useTranslation();
 
   const activeTheme = PAGE_THEMES[STORY_PAGES[activeIndex].theme];
   const isLastPage = activeIndex === STORY_PAGES.length - 1;
@@ -159,10 +166,10 @@ export default function StoryIntroScreen({ navigation }: Props) {
             onPress={handleSkip}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             accessibilityRole="button"
-            accessibilityLabel="Skip intro"
+            accessibilityLabel={t("a11y.skip_intro")}
           >
             <Text style={[styles.skipText, { color: activeTheme.textSecondary }]}>
-              Skip
+              {t("common.skip")}
             </Text>
           </TouchableOpacity>
         </View>
@@ -197,10 +204,12 @@ export default function StoryIntroScreen({ navigation }: Props) {
             style={[styles.nextButton, { backgroundColor: activeTheme.accent }]}
             onPress={handleNext}
             accessibilityRole="button"
-            accessibilityLabel={isLastPage ? "Choose your layer" : "Next page"}
+            accessibilityLabel={
+              isLastPage ? t("onboarding.layer_choice.header") : t("a11y.next_page")
+            }
           >
             <Text style={styles.nextText}>
-              {isLastPage ? "Choose your layer →" : "Next"}
+              {isLastPage ? t("onboarding.story.choose_layer") : t("common.next")}
             </Text>
           </TouchableOpacity>
         </View>
@@ -230,9 +239,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
   },
-  page: {
+  pageFrame: {
     width: SCREEN_WIDTH,
-    flex: 1,
+  },
+  page: {
+    flexGrow: 1,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 40,

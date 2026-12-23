@@ -10,6 +10,7 @@
  * from Week 3 map work and Week 5 push notifications — no new deps).
  */
 
+import { useTranslation } from "react-i18next";
 import React, { useState, useCallback } from "react";
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -36,6 +37,7 @@ type Props = {
 export default function PermissionScreen({ navigation }: Props) {
   const { chosenLayer } = useOnboardingStore();
   const { layer } = useAuthStore();
+  const { t } = useTranslation();
   // Theme follows the layer chosen on the previous screen
   const activeLayer = (layer || chosenLayer).toLowerCase() as "light" | "shadow";
   const colors = Colors[activeLayer];
@@ -89,11 +91,10 @@ export default function PermissionScreen({ navigation }: Props) {
       <ScrollView contentContainerStyle={styles.scroll}>
         <Text style={styles.headerEmoji}>🗝️</Text>
         <Text style={[styles.header, { color: colors.text }]}>
-          Two keys to the city
+          {t("onboarding.permissions.header")}
         </Text>
         <Text style={[styles.subHeader, { color: colors.textSecondary }]}>
-          LAYERS lives on your real map. Here's exactly what we need and why —
-          nothing more.
+          {t("onboarding.permissions.subheader")}
         </Text>
 
         {PERMISSION_ITEMS.map((item) => (
@@ -113,8 +114,7 @@ export default function PermissionScreen({ navigation }: Props) {
         ))}
 
         <Text style={[styles.privacyNote, { color: colors.textSecondary }]}>
-          🔒 Your exact location is never shown to other users. Artifacts only
-          reveal an approximate area, and anonymous mode hides you completely.
+          {t("onboarding.permissions.privacy_note")}
         </Text>
       </ScrollView>
 
@@ -127,15 +127,17 @@ export default function PermissionScreen({ navigation }: Props) {
           onPress={handleContinue}
           disabled={!canContinue}
           accessibilityRole="button"
-          accessibilityLabel="Continue to first mission"
+          accessibilityLabel={t("a11y.continue_mission")}
         >
           <Text style={styles.continueText}>
-            {canContinue ? "Continue →" : "Location is required to play"}
+            {canContinue
+              ? t("common.continue")
+              : t("onboarding.permissions.location_required")}
           </Text>
         </TouchableOpacity>
         {statuses.notifications === "unknown" && canContinue && (
           <Text style={[styles.skipNote, { color: colors.textSecondary }]}>
-            You can enable notifications later in Profile → Notifications.
+            {t("onboarding.permissions.notif_later")}
           </Text>
         )}
       </View>

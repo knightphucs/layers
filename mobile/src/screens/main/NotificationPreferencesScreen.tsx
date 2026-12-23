@@ -141,7 +141,7 @@ export default function NotificationPreferencesScreen({ onBack }: Props) {
       {/* Header */}
       <View style={styles.header}>
         {onBack && (
-          <TouchableOpacity onPress={onBack} style={styles.backButton}>
+          <TouchableOpacity accessibilityRole="button" hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} onPress={onBack} style={styles.backButton}>
             <Text style={[styles.backText, { color: colors.primary }]}>
               ← Back
             </Text>
@@ -181,6 +181,7 @@ export default function NotificationPreferencesScreen({ onBack }: Props) {
               </View>
             </View>
             <Switch
+              accessibilityLabel="Push Notifications"
               value={preferences.enabled}
               onValueChange={toggleMasterSwitch}
               trackColor={{ false: colors.border, true: colors.primary + "80" }}
@@ -228,6 +229,7 @@ export default function NotificationPreferencesScreen({ onBack }: Props) {
                   </View>
                 </View>
                 <Switch
+                  accessibilityLabel={cat.label}
                   value={preferences.enabled && preferences[cat.key]}
                   onValueChange={() => toggleCategory(cat.key)}
                   disabled={!preferences.enabled}
@@ -279,6 +281,7 @@ export default function NotificationPreferencesScreen({ onBack }: Props) {
               </View>
             </View>
             <Switch
+              accessibilityLabel="Quiet Hours"
               value={preferences.quiet_hours_enabled}
               onValueChange={handleQuietHoursToggle}
               trackColor={{ false: colors.border, true: colors.primary + "80" }}
@@ -293,7 +296,7 @@ export default function NotificationPreferencesScreen({ onBack }: Props) {
               <View
                 style={[styles.divider, { backgroundColor: colors.border }]}
               />
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 onPress={handleQuietHoursEdit}
                 style={styles.row}
               >

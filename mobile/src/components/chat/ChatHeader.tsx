@@ -5,6 +5,7 @@
  * Shows back button, other user's avatar+username, and live WS state.
  */
 
+import { useTranslation } from "react-i18next";
 import React from "react";
 import {
   View,
@@ -48,6 +49,7 @@ export function ChatHeader({
   wsState,
   onBack,
 }: ChatHeaderProps) {
+  const { t } = useTranslation();
   const layer = useAuthStore((s) => s.layer);
   const colors = Colors[layer.toLowerCase() as "light" | "shadow"];
 
@@ -63,7 +65,7 @@ export function ChatHeader({
       ]}
     >
       <View style={styles.row}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("a11y.go_back")}
           onPress={onBack}
           style={styles.backBtn}
           activeOpacity={0.7}

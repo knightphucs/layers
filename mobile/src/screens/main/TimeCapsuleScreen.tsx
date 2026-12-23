@@ -376,7 +376,7 @@ export default function TimeCapsuleScreen({ onBack }: Props) {
             Seal your first message to the future. Pick a date. Write something
             honest. See how you've changed.
           </Text>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={() => setTab("create")}
             style={[styles.createCta, { backgroundColor: colors.primary }]}
           >
@@ -447,7 +447,7 @@ export default function TimeCapsuleScreen({ onBack }: Props) {
         {/* Header */}
         <View style={styles.header}>
           {onBack && (
-            <TouchableOpacity onPress={onBack} disabled={isSealing}>
+            <TouchableOpacity accessibilityRole="button" hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} onPress={onBack} disabled={isSealing}>
               <Text style={[styles.backText, { color: colors.primary }]}>
                 ← Back
               </Text>
@@ -463,7 +463,7 @@ export default function TimeCapsuleScreen({ onBack }: Props) {
 
         {/* Tabs */}
         <View style={styles.tabsContainer}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={() => setTab("create")}
             style={[
               styles.tab,
@@ -483,7 +483,7 @@ export default function TimeCapsuleScreen({ onBack }: Props) {
               Create
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={() => setTab("mine")}
             style={[
               styles.tab,
@@ -512,7 +512,7 @@ export default function TimeCapsuleScreen({ onBack }: Props) {
         {/* Seal button (only on create tab) */}
         {tab === "create" && (
           <View style={styles.footer}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               onPress={handleSeal}
               disabled={!canSeal}
               style={[

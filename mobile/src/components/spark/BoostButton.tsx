@@ -57,7 +57,7 @@ function BoostButtonComponent({ artifactId, isOwnArtifact }: BoostButtonProps) {
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         onPress={handlePress}
         disabled={disabled}
         activeOpacity={0.7}

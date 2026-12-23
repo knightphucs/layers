@@ -77,6 +77,18 @@ class LeaderboardService:
             logger.debug("leaderboard record failed: %s", e)
 
     @staticmethod
+    async def remove(user_id) -> None:
+        """Drop a user from every board (account deletion). Fail-open."""
+        client = get_optional_redis()
+        if client is None:
+            return
+        try:
+            async for key in client.scan_iter(match="lb:*"):
+                await client.zrem(key, str(user_id))
+        except Exception as e:  # noqa: BLE001
+            logger.warning("leaderboard removal failed for %s: %s", user_id, e)
+
+    @staticmethod
     async def top(
         scope: str = "global",
         limit: int = 50,

@@ -17,6 +17,7 @@
  * API: POST /artifacts/{id}/reply?lat&lng  (inboxService.sendReply — Week 5)
  */
 
+import { useTranslation } from "react-i18next";
 import React, { useState, useCallback } from "react";
 import {
   View,
@@ -29,6 +30,7 @@ import {
   ActivityIndicator,
   Platform,
   StyleSheet,
+  ScrollView,
 } from "react-native";
 import { useAuthStore } from "../../store/authStore";
 import { useLocationStore } from "../../store/locationStore";
@@ -36,6 +38,8 @@ import { inboxService } from "../../services/inbox";
 import { getErrorMessage } from "../../services";
 import { Colors } from "../../constants/colors";
 import { InboxItem } from "../../types/inbox";
+import { getDateLocale } from "../../i18n";
+import { haptics } from "../../utils/haptics";
 
 const MAX_REPLY_LENGTH = 500;
 
@@ -51,6 +55,7 @@ interface Props {
 
 export default function ReplyComposer({ item, onClose, onSent }: Props) {
   const { layer } = useAuthStore();
+  const { t } = useTranslation();
   const colors = Colors[layer.toLowerCase() as "light" | "shadow"];
   const { currentLocation, lastKnownLocation, getCurrentLocation } =
     useLocationStore();
@@ -92,9 +97,8 @@ export default function ReplyComposer({ item, onClose, onSent }: Props) {
     }
 
     if (!location) {
-      setError(
-        "We can't find your location. Slow Mail is written in person — enable GPS and try again. 📍",
-      );
+      haptics.error();
+      setError(t("inbox.reply.error_gps"));
       setPhase("compose");
       return;
     }
@@ -108,32 +112,32 @@ export default function ReplyComposer({ item, onClose, onSent }: Props) {
       );
       setDeliverAt(result.deliver_at);
       setPhase("sent");
+      haptics.success();
       onSent?.();
     } catch (err: any) {
       const message = getErrorMessage(err);
+      haptics.error();
 
       // Backend 400s we know how to translate for humans:
       if (message.toLowerCase().includes("walk within")) {
-        setError(
-          "You're too far away. Slow Mail is written in person — walk within 50m of where this letter lives. 🚶",
-        );
+        setError(t("inbox.reply.error_too_far"));
       } else if (
         message.toLowerCase().includes("own artifact")
       ) {
-        setError("You can't reply to your own letter. 😄");
+        setError(t("inbox.reply.error_own"));
       } else {
-        setError(message || "Failed to send reply. Please try again.");
+        setError(message || t("inbox.reply.error_failed"));
       }
       setPhase("compose");
     }
-  }, [item, content, currentLocation, lastKnownLocation, getCurrentLocation, onSent]);
+  }, [item, content, currentLocation, lastKnownLocation, getCurrentLocation, onSent, t]);
 
   if (!item) return null;
 
   const remaining = MAX_REPLY_LENGTH - content.length;
-  const senderName = item.sender?.username || "a stranger";
+  const senderName = item.sender?.username || t("inbox.reply.a_stranger");
   const deliverDate = deliverAt
-    ? new Date(deliverAt).toLocaleString("vi-VN", {
+    ? new Date(deliverAt).toLocaleString(getDateLocale(), {
         weekday: "long",
         hour: "2-digit",
         minute: "2-digit",
@@ -148,7 +152,7 @@ export default function ReplyComposer({ item, onClose, onSent }: Props) {
       onRequestClose={handleClose}
       statusBarTranslucent
     >
-      <TouchableWithoutFeedback onPress={handleClose}>
+      <TouchableWithoutFeedback accessible={false} onPress={handleClose}>
         <View style={styles.backdrop} />
       </TouchableWithoutFeedback>
 
@@ -157,27 +161,35 @@ export default function ReplyComposer({ item, onClose, onSent }: Props) {
         style={styles.avoider}
         pointerEvents="box-none"
       >
-        <View style={[styles.card, { backgroundColor: colors.background }]}>
+        <ScrollView
+          style={[styles.cardFrame, { backgroundColor: colors.background }]}
+          contentContainerStyle={styles.card}
+          keyboardShouldPersistTaps="handled"
+        >
           {/* ================= SENT ================= */}
           {phase === "sent" ? (
             <View style={styles.sentWrap}>
               <Text style={styles.sentEmoji}>📮</Text>
               <Text style={[styles.sentTitle, { color: colors.text }]}>
-                Your letter is on its way
+                {t("inbox.reply.sent_title")}
               </Text>
               <Text style={[styles.sentBody, { color: colors.textSecondary }]}>
                 {deliverDate
-                  ? `It will reach ${senderName} around ${deliverDate}.`
-                  : `It will reach ${senderName} in 6–12 hours.`}
-                {"\n"}Good letters are worth the wait. +20 XP ✨
+                  ? t("inbox.reply.sent_body", {
+                      username: senderName,
+                      time: deliverDate,
+                    })
+                  : t("inbox.reply.sent_body_fallback", { username: senderName })}
+                {"\n"}
+                {t("inbox.reply.sent_xp")}
               </Text>
               <TouchableOpacity
                 style={[styles.sendButton, { backgroundColor: colors.primary }]}
                 onPress={handleClose}
                 accessibilityRole="button"
-                accessibilityLabel="Done"
+                accessibilityLabel={t("a11y.done")}
               >
-                <Text style={styles.sendText}>Done</Text>
+                <Text style={styles.sendText}>{t("common.done")}</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -185,13 +197,13 @@ export default function ReplyComposer({ item, onClose, onSent }: Props) {
               {/* ================= COMPOSE ================= */}
               <View style={styles.headerRow}>
                 <Text style={[styles.title, { color: colors.text }]}>
-                  ✉️ Reply to {senderName}
+                  {t("inbox.reply.title", { username: senderName })}
                 </Text>
                 <TouchableOpacity
                   onPress={handleClose}
                   hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                   accessibilityRole="button"
-                  accessibilityLabel="Cancel reply"
+                  accessibilityLabel={t("a11y.cancel_reply")}
                 >
                   <Text style={[styles.closeX, { color: colors.textSecondary }]}>
                     ✕
@@ -200,8 +212,7 @@ export default function ReplyComposer({ item, onClose, onSent }: Props) {
               </View>
 
               <Text style={[styles.slowMailNote, { color: colors.textSecondary }]}>
-                🐌 Slow Mail — your reply delivers in 6–12 hours, like a real
-                letter. Write something worth the wait.
+                {t("inbox.reply.slow_mail_note")}
               </Text>
 
               <TextInput
@@ -213,7 +224,7 @@ export default function ReplyComposer({ item, onClose, onSent }: Props) {
                     borderColor: colors.border ?? "rgba(128,128,128,0.3)",
                   },
                 ]}
-                placeholder="Dear stranger..."
+                placeholder={t("inbox.reply.placeholder")}
                 placeholderTextColor={colors.textSecondary}
                 multiline
                 maxLength={MAX_REPLY_LENGTH}
@@ -221,7 +232,7 @@ export default function ReplyComposer({ item, onClose, onSent }: Props) {
                 onChangeText={setContent}
                 editable={phase === "compose"}
                 autoFocus
-                accessibilityLabel="Reply message"
+                accessibilityLabel={t("a11y.reply_input")}
               />
 
               <View style={styles.footerRow}>
@@ -251,17 +262,17 @@ export default function ReplyComposer({ item, onClose, onSent }: Props) {
                 onPress={handleSend}
                 disabled={content.trim().length === 0 || phase === "sending"}
                 accessibilityRole="button"
-                accessibilityLabel="Send Slow Mail reply"
+                accessibilityLabel={t("a11y.send_reply")}
               >
                 {phase === "sending" ? (
                   <ActivityIndicator color="#FFFFFF" size="small" />
                 ) : (
-                  <Text style={styles.sendText}>Send Slow Mail ✉️</Text>
+                  <Text style={styles.sendText}>{t("inbox.reply.send")}</Text>
                 )}
               </TouchableOpacity>
             </>
           )}
-        </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -280,9 +291,12 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "flex-end",
   },
-  card: {
+  cardFrame: {
+    flexGrow: 0,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
+  },
+  card: {
     padding: 20,
     paddingBottom: 32,
   },

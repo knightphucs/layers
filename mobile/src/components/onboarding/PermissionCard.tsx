@@ -11,6 +11,7 @@
 
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { PermissionItem, PermissionStatus } from '../../types/onboarding';
 
 interface Props {
@@ -29,6 +30,8 @@ interface Props {
 function PermissionCard({ item, status, onRequest, colors }: Props) {
     const granted = status === 'granted';
     const denied = status === 'denied';
+    const { t } = useTranslation();
+    const title = t(`onboarding.permissions.${item.key}_title`);
 
     return (
     <View
@@ -46,21 +49,20 @@ function PermissionCard({ item, status, onRequest, colors }: Props) {
       <View style={styles.content}>
         <View style={styles.titleRow}>
           <Text style={[styles.title, { color: colors.text }]}>
-            {item.title}
+            {title}
           </Text>
           {!item.required && (
             <Text style={[styles.optional, { color: colors.textSecondary }]}>
-              optional
+              {t("onboarding.permissions.optional")}
             </Text>
           )}
         </View>
         <Text style={[styles.description, { color: colors.textSecondary }]}>
-          {item.description}
+          {t(`onboarding.permissions.${item.key}_desc`)}
         </Text>
         {denied && item.required && (
           <Text style={styles.deniedHint}>
-            Permission denied — enable Location in your device Settings to
-            play LAYERS.
+            {t("onboarding.permissions.denied_hint")}
           </Text>
         )}
       </View>
@@ -72,9 +74,9 @@ function PermissionCard({ item, status, onRequest, colors }: Props) {
           style={[styles.allowButton, { backgroundColor: colors.primary }]}
           onPress={() => onRequest(item)}
           accessibilityRole="button"
-          accessibilityLabel={`Allow ${item.title}`}
+          accessibilityLabel={t("a11y.allow", { title })}
         >
-          <Text style={styles.allowText}>Allow</Text>
+          <Text style={styles.allowText}>{t("onboarding.permissions.allow")}</Text>
         </TouchableOpacity>
       )}
     </View>

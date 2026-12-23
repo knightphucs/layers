@@ -98,7 +98,7 @@ export default function SynchronicityModal() {
           But for one moment, this place held you both.
         </Text>
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={() => {
             haptics.light();
             dismissSync();

@@ -213,7 +213,7 @@ export default function ForgotPasswordScreen({ navigation }: Props) {
           showsVerticalScrollIndicator={false}
         >
           {/* Back Button */}
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={styles.backButton}
             onPress={() => navigation.goBack()}
             disabled={loading}

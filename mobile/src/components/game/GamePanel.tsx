@@ -95,7 +95,7 @@ function AnswerPhase({
               },
             ]}
           />
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={handleSubmit}
             disabled={!text.trim() || isMutating}
             style={[
@@ -122,7 +122,7 @@ function AnswerPhase({
       )}
 
       {isStarter && (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={() => {
             haptics.impact();
             moveToVoting(roomId);
@@ -197,7 +197,7 @@ function VotingPhase({
       ))}
 
       {isStarter && (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={() => {
             haptics.impact();
             reveal(roomId);
@@ -264,7 +264,7 @@ function RevealPhase({
 
       {isStarter && (
         <View style={styles.endRow}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={() => {
               haptics.light();
               nextRound(roomId);
@@ -278,7 +278,7 @@ function RevealPhase({
           >
             <Text style={styles.advanceText}>➡️ Next round</Text>
           </TouchableOpacity>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={() => {
               haptics.impact();
               endGame(roomId);
@@ -355,7 +355,7 @@ const AnswerCard: React.FC<AnswerCardProps> = ({
 
   if (!canVote) return body;
   return (
-    <TouchableOpacity onPress={onVote} activeOpacity={0.6}>
+    <TouchableOpacity accessibilityRole="button" onPress={onVote} activeOpacity={0.6}>
       {body}
     </TouchableOpacity>
   );
@@ -413,7 +413,7 @@ export default function GamePanel({ roomId }: GamePanelProps) {
             Last game ended. Start another?
           </Text>
         )}
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={() => {
             haptics.impact();
             startGame(roomId);
@@ -429,7 +429,7 @@ export default function GamePanel({ roomId }: GamePanelProps) {
           )}
         </TouchableOpacity>
         {error && (
-          <TouchableOpacity onPress={clearError} style={styles.errorBox}>
+          <TouchableOpacity accessibilityRole="button" onPress={clearError} style={styles.errorBox}>
             <Text style={styles.errorText}>{error}</Text>
           </TouchableOpacity>
         )}
@@ -483,7 +483,7 @@ export default function GamePanel({ roomId }: GamePanelProps) {
       </View>
 
       {error && (
-        <TouchableOpacity onPress={clearError} style={styles.errorBox}>
+        <TouchableOpacity accessibilityRole="button" onPress={clearError} style={styles.errorBox}>
           <Text style={styles.errorText}>{error} (tap to dismiss)</Text>
         </TouchableOpacity>
       )}
